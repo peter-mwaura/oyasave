@@ -20,7 +20,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget> {
 
   void _loadNativeAd() {
     _nativeAd = NativeAd(
-      adUnitId: 'ca-app-pub-3940256099942544/2247696110', // Test native ad ID
+      adUnitId: 'ca-app-pub-4397358170151033/8147685658', // Production native ad ID
       request: const AdRequest(),
       listener: NativeAdListener(
         onAdLoaded: (ad) {

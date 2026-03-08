@@ -13,10 +13,11 @@ class AdProvider with ChangeNotifier {
   RewardedAd? get rewardedAd => _rewardedAd;
   bool get isAdLoaded => _isAdLoaded;
 
-  // Test Ad IDs - Replace with real AdMob IDs in production
-  static const String _bannerAdUnitId = 'ca-app-pub-3940256099942544/6300978111';
-  static const String _interstitialAdUnitId = 'ca-app-pub-3940256099942544/1033173712';
-  static const String _rewardedAdUnitId = 'ca-app-pub-3940256099942544/5224354917';
+  // Production AdMob IDs
+  static const String _bannerAdUnitId = 'ca-app-pub-4397358170151033/1259532037';
+  static const String _interstitialAdUnitId = 'ca-app-pub-4397358170151033/1721878107';
+  static const String _rewardedAdUnitId = 'ca-app-pub-4397358170151033/3997851370';
+  static const String _nativeAdUnitId = 'ca-app-pub-4397358170151033/8147685658';
 
   void initializeAds() {
     _createBannerAd();
