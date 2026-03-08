@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+class AdProvider with ChangeNotifier {
+  BannerAd? _bannerAd;
+  InterstitialAd? _interstitialAd;
+  RewardedAd? _rewardedAd;
+  bool _isAdLoaded = false;
+  int _saveCount = 0;
+
+  BannerAd? get bannerAd => _bannerAd;
+  InterstitialAd? get interstitialAd => _interstitialAd;
+  RewardedAd? get rewardedAd => _rewardedAd;
+  bool get isAdLoaded => _isAdLoaded;
+
+  // Test Ad IDs - Replace with real AdMob IDs in production
+  static const String _bannerAdUnitId = 'ca-app-pub-3940256099942544/6300978111';
+  static const String _interstitialAdUnitId = 'ca-app-pub-3940256099942544/1033173712';
+  static const String _rewardedAdUnitId = 'ca-app-pub-3940256099942544/5224354917';
+
+  void initializeAds() {
+    _createBannerAd();
+    _createInterstitialAd();
+    _createRewardedAd();
+  }
+
+  void _createBannerAd() {
+    _bannerAd = BannerAd(
+      adUnitId: _bannerAdUnitId,
+      size: AdSize.banner,
+      request: const AdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (_) {
+          _isAdLoaded = true;
+          notifyListeners();
+        },
+        onAdFailedToLoad: (ad, error) {
+          ad.dispose();
+          print('Banner ad failed to load: $error');
+        },
+      ),
+    );
+    _bannerAd?.load();
+  }
+
+  void _createInterstitialAd() {
+    InterstitialAd.load(
+      adUnitId: _interstitialAdUnitId,
+      request: const AdRequest(),
+      adLoadCallback: InterstitialAdLoadCallback(
+        onAdLoaded: (ad) {
+          _interstitialAd = ad;
+        },
+        onAdFailedToLoad: (error) {
+          print('Interstitial ad failed to load: $error');
+        },
+      ),
+    );
+  }
+
+  void _createRewardedAd() {
+    RewardedAd.load(
+      adUnitId: _rewardedAdUnitId,
+      request: const AdRequest(),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          _rewardedAd = ad;
+        },
+        onAdFailedToLoad: (error) {
+          print('Rewarded ad failed to load: $error');
+        },
+      ),
+    );
+  }
+
+  void incrementSaveCount() {
+    _saveCount++;
+    if (_saveCount >= 3) {
+      _showInterstitialAd();
+      _saveCount = 0;
+    }
+  }
+
+  Future<void> _showInterstitialAd() async {
+    if (_interstitialAd != null) {
+      _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+        onAdDismissedFullScreenContent: (ad) {
+          ad.dispose();
+          _createInterstitialAd();
+        },
+        onAdFailedToShowFullScreenContent: (ad, error) {
+          ad.dispose();
+          _createInterstitialAd();
+        },
+      );
+      await _interstitialAd!.show();
+    }
+  }
+
+  Future<bool> showRewardedAd(VoidCallback onReward) async {
+    if (_rewardedAd == null) {
+      _createRewardedAd();
+      return false;
+    }
+
+    bool adCompleted = false;
+    
+    _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        _createRewardedAd();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        _createRewardedAd();
+      },
+    );
+
+    await _rewardedAd!.show(
+      onUserEarnedReward: (ad, reward) {
+        onReward();
+        adCompleted = true;
+      },
+    );
+
+    return adCompleted;
+  }
+
+  @override
+  void dispose() {
+    _bannerAd?.dispose();
+    _interstitialAd?.dispose();
+    _rewardedAd?.dispose();
+    super.dispose();
+  }
+}
