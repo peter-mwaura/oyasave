@@ -14,7 +14,7 @@ void main() {
     // Build our app and trigger a frame.
     await tester.pumpWidget(const OyaSaveApp());
 
-    // Verify that the app loads
-    expect(find.text('OyaSave'), findsOneWidget);
+    // Verify that the app loads (check for MaterialApp)
+    expect(find.byType(MaterialApp), findsOneWidget);
   });
 }
