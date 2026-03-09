@@ -9,6 +9,9 @@ class WhatsAppService {
     '/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
     '/WhatsApp/Media/.Statuses',
     '/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
+    '/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
+    '/storage/emulated/0/WhatsApp/Media/.Statuses',
+    '/storage/emulated/0/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
   ];
 
   static Future<bool> requestStoragePermission() async {
@@ -58,6 +61,21 @@ class WhatsAppService {
 
   static Future<Directory?> _getWhatsAppDirectory(String relativePath) async {
     try {
+      // Try multiple approaches to find the WhatsApp directory
+      List<String> possiblePaths = [
+        relativePath,
+        '/storage/emulated/0$relativePath',
+        '/sdcard$relativePath',
+      ];
+      
+      for (String path in possiblePaths) {
+        final directory = Directory(path);
+        if (await directory.exists()) {
+          return directory;
+        }
+      }
+      
+      // Try using external storage directory as base
       final externalDir = await getExternalStorageDirectory();
       if (externalDir != null) {
         final fullPath = path.join(externalDir.path.split('Android')[0], relativePath);

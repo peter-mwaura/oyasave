@@ -23,8 +23,20 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<StatusProvider>(context, listen: false).loadStatuses();
+      _initializeApp();
     });
+  }
+
+  Future<void> _initializeApp() async {
+    final statusProvider = Provider.of<StatusProvider>(context, listen: false);
+    
+    // First, request permission
+    await statusProvider.requestPermission();
+    
+    // If permission granted, load statuses
+    if (statusProvider.hasPermission) {
+      statusProvider.loadStatuses();
+    }
   }
 
   @override

@@ -26,6 +26,8 @@ class StatusProvider with ChangeNotifier {
       _hasPermission = await WhatsAppService.requestStoragePermission();
       if (_hasPermission) {
         await loadStatuses();
+      } else {
+        _errorMessage = 'Storage permission is required to access WhatsApp statuses. Please grant permission to continue.';
       }
     } catch (e) {
       _errorMessage = 'Failed to request permission: $e';
@@ -36,7 +38,11 @@ class StatusProvider with ChangeNotifier {
   }
 
   Future<void> loadStatuses() async {
-    if (!_hasPermission) return;
+    if (!_hasPermission) {
+      _errorMessage = 'Storage permission is required to access WhatsApp statuses. Please grant permission to continue.';
+      notifyListeners();
+      return;
+    }
 
     _isLoading = true;
     _errorMessage = null;
@@ -47,6 +53,11 @@ class StatusProvider with ChangeNotifier {
       _imageStatuses = statuses.where((s) => s.isImage).toList();
       _videoStatuses = statuses.where((s) => s.isVideo).toList();
       await _loadSavedStatuses();
+      
+      // If no statuses found, show helpful message
+      if (statuses.isEmpty) {
+        _errorMessage = 'No WhatsApp statuses found. Make sure WhatsApp has active statuses and try refreshing.';
+      }
     } catch (e) {
       _errorMessage = 'Failed to load statuses: $e';
     }
