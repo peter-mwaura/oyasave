@@ -6,17 +6,31 @@ import '../models/status_model.dart';
 
 class WhatsAppService {
   static const List<String> _whatsappPaths = [
+    // WhatsApp Business paths (priority first since user has Business)
+    '/storage/emulated/0/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
+    '/storage/emulated/0/WhatsApp Business/Media/.Statuses',
+    '/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
+    
+    // Regular WhatsApp paths
     '/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
     '/WhatsApp/Media/.Statuses',
-    '/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
     '/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
     '/storage/emulated/0/WhatsApp/Media/.Statuses',
-    '/storage/emulated/0/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
+    
+    // Alternative paths
     '/storage/emulated/0/Android/data/com.whatsapp/WhatsApp/Media/.Statuses',
     '/storage/emulated/0/Android/data/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
     '/sdcard/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
     '/sdcard/WhatsApp/Media/.Statuses',
     '/sdcard/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
+    '/storage/emulated/0/Android/data/com.whatsapp/files/Statuses',
+    '/storage/emulated/0/Android/data/com.whatsapp.w4b/files/Statuses',
+    '/storage/emulated/0/WhatsApp/Media/WhatsApp Images',
+    '/storage/emulated/0/WhatsApp/Media/WhatsApp Video',
+    '/storage/emulated/0/WhatsApp/Media/.statuses',
+    '/storage/emulated/0/WhatsApp/Media/Statuses',
+    '/sdcard/Android/data/com.whatsapp/files/Statuses',
+    '/sdcard/Android/data/com.whatsapp.w4b/files/Statuses',
   ];
 
   static Future<bool> requestStoragePermission() async {

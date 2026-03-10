@@ -250,8 +250,8 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
             ),
           const SizedBox(height: 8),
           Text(
-            'Check logs in terminal for WhatsApp path scanning results',
-            style: const TextStyle(color: Colors.yellow, fontSize: 10),
+            'App is checking 19 different paths (WhatsApp Business prioritized)...',
+            style: const TextStyle(color: Colors.cyan, fontSize: 10),
           ),
         ],
       ),
