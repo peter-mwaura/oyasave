@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20  # Set timeout to 20 minutes
     
     steps:
     - name: Checkout code
@@ -24,24 +25,20 @@ jobs:
       uses: subosito/flutter-action@v2
       with:
         channel: 'stable'
+        cache: true  # Enable Flutter cache
         
+    - name: Clean Flutter
+      run: flutter clean
+      
     - name: Install dependencies
       run: flutter pub get
       
-    - name: Build APK (Debug)
-      run: flutter build apk --debug
+    - name: Build APK (Release only)
+      run: flutter build apk --release --no-tree-shake-icons
       
-    - name: Build APK (Release)
-      run: flutter build apk --release
-      
-    - name: Upload APK artifacts
+    - name: Upload APK artifact
       uses: actions/upload-artifact@v4
       with:
         name: oyasave-apk
         path: build/app/outputs/flutter-apk/app-release.apk
-        
-    - name: Upload Debug APK
-      uses: actions/upload-artifact@v4
-      with:
-        name: oyasave-debug-apk
-        path: build/app/outputs/flutter-apk/app-debug.apk
+        retention-days: 30
