@@ -12,6 +12,11 @@ class WhatsAppService {
     '/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
     '/storage/emulated/0/WhatsApp/Media/.Statuses',
     '/storage/emulated/0/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
+    '/storage/emulated/0/Android/data/com.whatsapp/WhatsApp/Media/.Statuses',
+    '/storage/emulated/0/Android/data/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
+    '/sdcard/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
+    '/sdcard/WhatsApp/Media/.Statuses',
+    '/sdcard/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
   ];
 
   static Future<bool> requestStoragePermission() async {
@@ -41,17 +46,26 @@ class WhatsAppService {
   static Future<List<StatusModel>> getStatuses() async {
     List<StatusModel> statuses = [];
     
+    print('Starting to scan for WhatsApp statuses...');
+    
     for (String whatsappPath in _whatsappPaths) {
       try {
+        print('Trying path: $whatsappPath');
         final directory = await _getWhatsAppDirectory(whatsappPath);
         if (directory != null) {
+          print('Found directory: ${directory.path}');
           final folderStatuses = await _scanDirectory(directory);
+          print('Found ${folderStatuses.length} statuses in ${directory.path}');
           statuses.addAll(folderStatuses);
+        } else {
+          print('Directory not found: $whatsappPath');
         }
       } catch (e) {
         print('Error scanning $whatsappPath: $e');
       }
     }
+    
+    print('Total statuses found: ${statuses.length}');
     
     // Sort by modified date (newest first)
     statuses.sort((a, b) => b.modifiedDate.compareTo(a.modifiedDate));
