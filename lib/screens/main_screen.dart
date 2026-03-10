@@ -163,26 +163,98 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           ? statusProvider.imageStatuses 
           : statusProvider.videoStatuses;
 
-        if (statusProvider.isLoading) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppTheme.primaryOrange),
+        // Debug panel
+        if (statusProvider.errorMessage != null) {
+          return Column(
+            children: [
+              _buildDebugPanel(statusProvider),
+              _buildErrorWidget(statusProvider.errorMessage!, statusProvider),
+            ],
           );
         }
 
-        if (statusProvider.errorMessage != null) {
-          return _buildErrorWidget(statusProvider.errorMessage!, statusProvider);
+        if (statusProvider.isLoading) {
+          return Column(
+            children: [
+              _buildDebugPanel(statusProvider),
+              const Center(
+                child: CircularProgressIndicator(color: AppTheme.primaryOrange),
+              ),
+            ],
+          );
         }
 
         if (statuses.isEmpty) {
-          return _buildEmptyWidget(type);
+          return Column(
+            children: [
+              _buildDebugPanel(statusProvider),
+              _buildEmptyWidget(type),
+            ],
+          );
         }
 
-        return StatusGrid(
-          statuses: statuses,
-          onStatusTap: (status) => _navigateToPreview(status),
-          adProvider: Provider.of<AdProvider>(context, listen: false),
+        return Column(
+          children: [
+            _buildDebugPanel(statusProvider),
+            Expanded(
+              child: StatusGrid(
+                statuses: statuses,
+                onStatusTap: (status) => _navigateToPreview(status),
+                adProvider: Provider.of<AdProvider>(context, listen: false),
+              ),
+            ),
+          ],
         );
       },
+    );
+  }
+
+  Widget _buildDebugPanel(StatusProvider statusProvider) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 8),
+      color: Colors.black87,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'DEBUG INFO:',
+            style: TextStyle(
+              color: Colors.green,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Permission: ${statusProvider.hasPermission ? "GRANTED" : "DENIED"}',
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+          Text(
+            'Loading: ${statusProvider.isLoading ? "YES" : "NO"}',
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+          Text(
+            'Image Statuses: ${statusProvider.imageStatuses.length}',
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+          Text(
+            'Video Statuses: ${statusProvider.videoStatuses.length}',
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+          if (statusProvider.errorMessage != null)
+            Text(
+              'Error: ${statusProvider.errorMessage}',
+              style: const TextStyle(color: Colors.red, fontSize: 12),
+            ),
+          const SizedBox(height: 8),
+          Text(
+            'Check logs in terminal for WhatsApp path scanning results',
+            style: const TextStyle(color: Colors.yellow, fontSize: 10),
+          ),
+        ],
+      ),
     );
   }
 
@@ -190,20 +262,37 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     return Consumer<StatusProvider>(
       builder: (context, statusProvider, child) {
         if (statusProvider.isLoading) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppTheme.primaryOrange),
+          return Column(
+            children: [
+              _buildDebugPanel(statusProvider),
+              const Center(
+                child: CircularProgressIndicator(color: AppTheme.primaryOrange),
+              ),
+            ],
           );
         }
 
         if (statusProvider.savedStatuses.isEmpty) {
-          return _buildEmptySavedWidget();
+          return Column(
+            children: [
+              _buildDebugPanel(statusProvider),
+              _buildEmptySavedWidget(),
+            ],
+          );
         }
 
-        return StatusGrid(
-          statuses: statusProvider.savedStatuses,
-          onStatusTap: (status) => _navigateToPreview(status),
-          adProvider: Provider.of<AdProvider>(context, listen: false),
-          showSavedOptions: true,
+        return Column(
+          children: [
+            _buildDebugPanel(statusProvider),
+            Expanded(
+              child: StatusGrid(
+                statuses: statusProvider.savedStatuses,
+                onStatusTap: (status) => _navigateToPreview(status),
+                adProvider: Provider.of<AdProvider>(context, listen: false),
+                showSavedOptions: true,
+              ),
+            ),
+          ],
         );
       },
     );
