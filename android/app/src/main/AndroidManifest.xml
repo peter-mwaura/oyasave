@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.oyasave.oyasave">
     
     <!-- COMPREHENSIVE Permissions for Universal WhatsApp Access -->
     <!-- Storage permissions for all Android versions -->
@@ -63,5 +64,13 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-4397358170151033~9652339010"/>
+            
+        <!-- Amazon Appstore DRM Integration -->
+        <receiver android:name="com.amazon.device.drm.ResponseReceiver" android:exported="true" 
+                  android:permission="com.amazon.drm.Permission.NOTIFY">
+            <intent-filter>
+                <action android:name="com.amazon.drm.NOTIFY"/>
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
