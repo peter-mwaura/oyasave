@@ -29,11 +29,7 @@ jobs:
         cache: true  # Enable Flutter cache for speed
         
     - name: Clean Flutter
-      run: |
-        flutter clean
-        cd android
-        ./gradlew clean
-        cd ..
+      run: flutter clean
       
     - name: Install dependencies
       run: flutter pub get
