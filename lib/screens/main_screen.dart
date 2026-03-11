@@ -163,6 +163,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           ? statusProvider.imageStatuses 
           : statusProvider.videoStatuses;
 
+        // Debug panel
         if (statusProvider.errorMessage != null) {
           return Center(
             child: Padding(
@@ -196,7 +197,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
+                const Icon(
                   Icons.photo_library_outlined,
                   color: Colors.white54,
                   size: 64,
@@ -237,14 +238,6 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     );
   }
 
-              child: const Text(
-                '💡 No statuses found? Make sure WhatsApp has active statuses',
-                style: TextStyle(color: Colors.yellow, fontSize: 10),
-              ),
-            ),
-        ],
-      ),
-    );
   }
 
   Widget _buildSavedGrid() {
@@ -274,13 +267,13 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
+                const Icon(
                   Icons.save_outlined,
                   color: Colors.white54,
                   size: 64,
                 ),
                 const SizedBox(height: 16),
-                Text(
+                const Text(
                   'No saved statuses yet',
                   style: TextStyle(
                     color: Colors.white54,
@@ -288,7 +281,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   'Save WhatsApp statuses to see them here',
                   style: TextStyle(
                     color: Colors.white54,
