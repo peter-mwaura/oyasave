@@ -25,7 +25,6 @@ jobs:
       uses: subosito/flutter-action@v2
       with:
         channel: 'stable'
-        flutter-version: '3.2.5'
         cache: true  # Enable Flutter cache for speed
         
     - name: Clean Flutter
