@@ -55,33 +55,47 @@ class WhatsAppService {
 
   static Future<bool> requestStoragePermission() async {
     if (Platform.isAndroid) {
-      // Try multiple permission approaches for maximum compatibility
-      List<Permission> permissions = [];
+      // Check if we already have permission before requesting
+      List<Permission> permissionsToCheck = [
+        Permission.photos,
+        Permission.videos,
+        Permission.audio,
+        Permission.storage,
+        Permission.manageExternalStorage,
+      ];
       
-      // Android 13+ (API 33+) needs media permissions
-      permissions.add(Permission.photos);
-      permissions.add(Permission.videos);
-      permissions.add(Permission.audio);
+      print('🔐 CHECKING EXISTING PERMISSIONS...');
       
-      // Android 12 and below needs storage permission
-      permissions.add(Permission.storage);
+      // Check current permission status
+      Map<Permission, PermissionStatus> currentStatuses = {};
+      for (Permission permission in permissionsToCheck) {
+        final status = await permission.status;
+        currentStatuses[permission] = status;
+        print('🔐 ${permission.toString()}: ${status.isGranted ? "GRANTED" : "DENIED"}');
+      }
       
-      // Additional permissions for better access
-      permissions.add(Permission.manageExternalStorage);
+      // Check if we already have all needed permissions
+      bool alreadyGranted = permissionsToCheck.every((permission) => 
+        currentStatuses[permission]?.isGranted == true
+      );
       
-      print('Requesting permissions: ${permissions.map((p) => p.toString()).toList()}');
+      if (alreadyGranted) {
+        print('✅ PERMISSIONS ALREADY GRANTED - Skipping request');
+        return true;
+      }
       
-      // Request all permissions
-      Map<Permission, PermissionStatus> statuses = await permissions.request();
+      // Only request if permissions are not granted
+      print('🔐 REQUESTING NEW PERMISSIONS...');
+      Map<Permission, PermissionStatus> statuses = await permissionsToCheck.request();
       
-      // Check if we have at least one of the required permissions
+      // Check if we got at least one of the required permissions
       bool hasPermission = statuses[Permission.photos]?.isGranted == true ||
                           statuses[Permission.videos]?.isGranted == true ||
                           statuses[Permission.storage]?.isGranted == true ||
                           statuses[Permission.manageExternalStorage]?.isGranted == true;
       
-      print('Permission granted: $hasPermission');
-      print('Permission statuses: $statuses');
+      print('🔐 PERMISSION RESULT: $hasPermission');
+      print('🔐 PERMISSION STATUSES: $statuses');
       
       return hasPermission;
     }

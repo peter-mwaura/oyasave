@@ -228,7 +228,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 8),
           Text(
-            '🔐 Permission: ${statusProvider.hasPermission ? "✅ GRANTED" : "❌ DENIED"}',
+            '🔐 Permission: ${statusProvider.hasPermission ? "✅ GRANTED (Persistent)" : "❌ DENIED"}',
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
           Text(
@@ -257,9 +257,35 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
             '📱 SCANNING: 40+ universal paths for all devices',
             style: TextStyle(color: Colors.yellow, fontSize: 10),
           ),
+          const SizedBox(height: 8),
+          const Text(
+            '💡 PERMISSION PERSISTENCE: Granted permissions remembered',
+            style: TextStyle(color: Colors.green, fontSize: 10),
+          ),
+          const Text(
+            '📱 No re-prompting after first grant',
+            style: TextStyle(color: Colors.white, fontSize: 9),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            '🔧 MANUAL OVERRIDE (if auto-detect fails):',
+            style: TextStyle(color: Colors.orange, fontSize: 10),
+          ),
+          const Text(
+            'Copy this path and set in app settings:',
+            style: TextStyle(color: Colors.white, fontSize: 9),
+          ),
+          const Text(
+            '/storage/emulated-0/WhatsApp Business/Media/.Statuses',
+            style: TextStyle(
+              color: Colors.green, 
+              fontSize: 9,
+              fontFamily: 'monospace',
+            ),
+          ),
           const SizedBox(height: 4),
           const Text(
-            '📋 LOGS: Use adb logcat | grep "🔍\|✅\|❌" for details',
+            '📋 LOGS: Use adb logcat | grep "�\|✅\|❌" for details',
             style: TextStyle(color: Colors.orange, fontSize: 10),
           ),
         ],
