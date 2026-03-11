@@ -7,6 +7,7 @@ import '../models/status_model.dart';
 class WhatsAppService {
   static const List<String> _whatsappPaths = [
     // WhatsApp Business paths (priority first since user has Business)
+    '/storage/emulated-0/WhatsApp Business/Media/.Statuses',  // User's exact path
     '/storage/emulated/0/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
     '/storage/emulated/0/WhatsApp Business/Media/.Statuses',
     '/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
