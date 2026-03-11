@@ -163,81 +163,27 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           ? statusProvider.imageStatuses 
           : statusProvider.videoStatuses;
 
-        // Debug panel
-        if (statusProvider.errorMessage != null) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: _buildErrorWidget(statusProvider.errorMessage!, statusProvider),
-            ),
+        if (statusProvider.isLoading) {
+          return const Center(
+            child: CircularProgressIndicator(color: AppTheme.primaryOrange),
           );
         }
 
-        if (statusProvider.isLoading) {
-          return const Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CircularProgressIndicator(color: AppTheme.primaryOrange),
-                const SizedBox(height: 16),
-                const Text(
-                  'Loading WhatsApp statuses...',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                  ),
-                ),
-              ],
-            ),
-          );
+        if (statusProvider.errorMessage != null) {
+          return _buildErrorWidget(statusProvider.errorMessage!, statusProvider);
         }
 
         if (statuses.isEmpty) {
-          return const Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.photo_library_outlined,
-                  color: Colors.white54,
-                  size: 64,
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'No WhatsApp statuses found',
-                  style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Make sure WhatsApp has active statuses',
-                  style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-          );
+          return _buildEmptyWidget(type);
         }
 
-        return Column(
-          children: [
-            Expanded(
-              child: StatusGrid(
-                statuses: statuses,
-                onStatusTap: (status) => _navigateToPreview(status),
-                adProvider: Provider.of<AdProvider>(context, listen: false),
-              ),
-            ),
-          ],
+        return StatusGrid(
+          statuses: statuses,
+          onStatusTap: (status) => _navigateToPreview(status),
+          adProvider: Provider.of<AdProvider>(context, listen: false),
         );
       },
     );
-  }
-
   }
 
   Widget _buildSavedGrid() {
@@ -245,64 +191,19 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       builder: (context, statusProvider, child) {
         if (statusProvider.isLoading) {
           return const Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CircularProgressIndicator(color: AppTheme.primaryOrange),
-                const SizedBox(height: 16),
-                const Text(
-                  'Loading saved statuses...',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                  ),
-                ),
-              ],
-            ),
+            child: CircularProgressIndicator(color: AppTheme.primaryOrange),
           );
         }
 
         if (statusProvider.savedStatuses.isEmpty) {
-          return const Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.save_outlined,
-                  color: Colors.white54,
-                  size: 64,
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'No saved statuses yet',
-                  style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Save WhatsApp statuses to see them here',
-                  style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-          );
+          return _buildEmptySavedWidget();
         }
 
-        return Column(
-          children: [
-            Expanded(
-              child: StatusGrid(
-                statuses: statusProvider.savedStatuses,
-                onStatusTap: (status) => _navigateToPreview(status),
-                adProvider: Provider.of<AdProvider>(context, listen: false),
-              ),
-            ),
-          ],
+        return StatusGrid(
+          statuses: statusProvider.savedStatuses,
+          onStatusTap: (status) => _navigateToPreview(status),
+          adProvider: Provider.of<AdProvider>(context, listen: false),
+          showSavedOptions: true,
         );
       },
     );
