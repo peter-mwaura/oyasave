@@ -17,6 +17,10 @@ class StatusProvider with ChangeNotifier {
   bool get hasPermission => _hasPermission;
   String? get errorMessage => _errorMessage;
 
+  Future<bool> checkPermissionStatus() async {
+    return await WhatsAppService.requestStoragePermission();
+  }
+
   Future<void> requestPermission() async {
     _isLoading = true;
     _errorMessage = null;

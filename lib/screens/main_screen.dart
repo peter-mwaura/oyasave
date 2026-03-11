@@ -30,12 +30,22 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   Future<void> _initializeApp() async {
     final statusProvider = Provider.of<StatusProvider>(context, listen: false);
     
-    // First, request permission
-    await statusProvider.requestPermission();
+    // Check if we already have permission before requesting
+    bool hasPermission = await statusProvider.checkPermissionStatus();
     
-    // If permission granted, load statuses
-    if (statusProvider.hasPermission) {
+    if (hasPermission) {
+      // Permission already granted, load statuses directly
+      print('🔐 Permission already granted, loading statuses');
       statusProvider.loadStatuses();
+    } else {
+      // First time or permission revoked, request permission
+      print('🔐 No permission found, requesting permission');
+      await statusProvider.requestPermission();
+      
+      // If permission granted after request, load statuses
+      if (statusProvider.hasPermission) {
+        statusProvider.loadStatuses();
+      }
     }
   }
 
