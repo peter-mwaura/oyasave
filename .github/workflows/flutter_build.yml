@@ -25,7 +25,7 @@ jobs:
       uses: subosito/flutter-action@v2
       with:
         channel: 'stable'
-        cache: true  # Enable Flutter cache
+        cache: true  # Enable Flutter cache for speed
         
     - name: Clean Flutter
       run: flutter clean
@@ -33,8 +33,8 @@ jobs:
     - name: Install dependencies
       run: flutter pub get
       
-    - name: Build APK (Release only)
-      run: flutter build apk --release --no-tree-shake-icons
+    - name: Build APK (Release optimized for size)
+      run: flutter build apk --release --no-tree-shake-icons --split-debug-info --split-per-abi
       
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4

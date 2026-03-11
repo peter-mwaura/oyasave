@@ -13,10 +13,19 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Enable R8/ProGuard for code shrinking and optimization
+        minifyEnabled true
+        shrinkResources true
+        // Optimize for low-end devices
+        coreLibraryDesugaringEnabled true
     }
-
+    
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_17.toString()
+    }
+    
+    dependencies {
+        implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
     }
 
     defaultConfig {
@@ -32,12 +41,18 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
+            // TODO: Add your own signing config for release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            
+            // Enable R8/ProGuard for APK size optimization
+            minifyEnabled true
+            shrinkResources true
+            
+            // Optimize for low-end devices
+            proguardFiles getDefaultProguardFile("proguard-rules.pro")
         }
     }
-}
 
 flutter {
     source = "../.."
