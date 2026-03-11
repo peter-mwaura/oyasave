@@ -24,8 +24,8 @@ android {
         applicationId = "com.oyasave.oyasave"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 23  // Android 6.0+ for better compatibility
-        targetSdk = 34  // Android 14 for latest features
+        minSdk = 24  // Android 7.0+ for Amazon DRM
+        targetSdk = 33  // Android 13 for Amazon DRM compatibility
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         
