@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20  # Set timeout to 20 minutes
+    timeout-minutes: 30  # Increased timeout to 30 minutes
     
     steps:
     - name: Checkout code
@@ -29,13 +29,20 @@ jobs:
         cache: true  # Enable Flutter cache for speed
         
     - name: Clean Flutter
-      run: flutter clean
+      run: |
+        flutter clean
+        cd android
+        ./gradlew clean
+        cd ..
       
     - name: Install dependencies
       run: flutter pub get
       
     - name: Build APK (Release optimized for size)
-      run: flutter build apk --release --shrink
+      run: |
+        echo "Building APK with optimized settings..."
+        flutter build apk --release --shrink --no-tree-shake-icons
+        echo "APK build completed successfully"
       
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
