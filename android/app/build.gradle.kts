@@ -46,11 +46,6 @@ android {
             // Use default ProGuard file for optimization
             proguardFiles(file("proguard-android.txt"))
             
-            // Additional optimizations for smaller APK
-            ndk {
-                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
-            }
-            
             // Enable code shrinking and resource shrinking
             proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
         }
