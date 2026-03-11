@@ -163,39 +163,81 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           ? statusProvider.imageStatuses 
           : statusProvider.videoStatuses;
 
-        // Debug panel
-        if (statusProvider.errorMessage != null) {
-          return Column(
-            children: [
-              _buildDebugPanel(statusProvider),
-              _buildErrorWidget(statusProvider.errorMessage!, statusProvider),
-            ],
+        // Debug panel - REMOVED for clean production
+        if (statusProvider.errorMessage != null && !statusProvider.isLoading) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: _buildErrorWidget(statusProvider.errorMessage!, statusProvider),
+            ),
           );
         }
 
         if (statusProvider.isLoading) {
-          return Column(
-            children: [
-              _buildDebugPanel(statusProvider),
-              const Center(
-                child: CircularProgressIndicator(color: AppTheme.primaryOrange),
-              ),
-            ],
+          return const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CircularProgressIndicator(
+                  valueColor: const Color(0xFF6B35),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Loading WhatsApp statuses...',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
           );
         }
 
         if (statuses.isEmpty) {
-          return Column(
-            children: [
-              _buildDebugPanel(statusProvider),
-              _buildEmptyWidget(type),
-            ],
+          return const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.photo_library_outlined,
+                  color: Colors.white54,
+                  size: 64,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'No WhatsApp statuses found',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Make sure WhatsApp has active statuses',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    statusProvider.refreshStatuses();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6B35),
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text('Refresh'),
+                ),
+              ],
+            ),
           );
         }
 
         return Column(
           children: [
-            _buildDebugPanel(statusProvider),
             Expanded(
               child: StatusGrid(
                 statuses: statuses,
@@ -239,21 +281,108 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
             '🎥 Video Statuses: ${statusProvider.videoStatuses.length}',
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
-          if (statusProvider.errorMessage != null)
-            Text(
-              '❌ ${statusProvider.errorMessage}',
-              style: const TextStyle(color: Colors.red, fontSize: 11),
+          ),
+        }
+
+        return RefreshIndicator(
+          onRefresh: () async {
+            await statusProvider.refreshStatuses();
+          },
+          child: GridView.builder(
+            padding: const EdgeInsets.all(8),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+              childAspectRatio: 0.8,
             ),
-          if (statusProvider.imageStatuses.isEmpty && statusProvider.videoStatuses.isEmpty && !statusProvider.isLoading && statusProvider.hasPermission)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: const Text(
-                '💡 No statuses found? Make sure WhatsApp has active statuses',
-                style: TextStyle(color: Colors.yellow, fontSize: 10),
-              ),
-            ),
-        ],
-      ),
+            itemCount: statuses.length,
+            itemBuilder: (context, index) {
+              final status = statuses[index];
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => PreviewScreen(status: status),
+                    ),
+                  );
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Stack(
+                      children: [
+                        if (status.isVideo)
+                          Container(
+                            width: double.infinity,
+                            height: double.infinity,
+                            color: Colors.black.withOpacity(0.3),
+                            child: const Center(
+                              child: Icon(
+                                Icons.play_circle_outline,
+                                color: Colors.white,
+                                size: 32,
+                              ),
+                            ),
+                          ),
+                        Image.file(
+                          File(status.filePath),
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Colors.grey[300],
+                              child: const Center(
+                                child: Icon(
+                                  Icons.broken_image,
+                                  color: Colors.grey[600],
+                                  size: 32,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: GestureDetector(
+                            onTap: () async {
+                              await _showActionDialog(context, status);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.6),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.more_vert,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 
@@ -261,198 +390,156 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     return Consumer<StatusProvider>(
       builder: (context, statusProvider, child) {
         if (statusProvider.isLoading) {
-          return Column(
-            children: [
-              _buildDebugPanel(statusProvider),
-              const Center(
-                child: CircularProgressIndicator(color: AppTheme.primaryOrange),
-              ),
-            ],
+          return const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CircularProgressIndicator(
+                  valueColor: const Color(0xFF6B35),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Loading saved statuses...',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
           );
         }
 
         if (statusProvider.savedStatuses.isEmpty) {
-          return Column(
-            children: [
-              _buildDebugPanel(statusProvider),
-              _buildEmptySavedWidget(),
-            ],
+          return const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.save_outlined,
+                  color: Colors.white54,
+                  size: 64,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'No saved statuses yet',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Save WhatsApp statuses to see them here',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
           );
         }
 
-        return Column(
-          children: [
-            _buildDebugPanel(statusProvider),
-            Expanded(
-              child: StatusGrid(
-                statuses: statusProvider.savedStatuses,
-                onStatusTap: (status) => _navigateToPreview(status),
-                adProvider: Provider.of<AdProvider>(context, listen: false),
-                showSavedOptions: true,
-              ),
+        return RefreshIndicator(
+          onRefresh: () async {
+            await statusProvider.refreshStatuses();
+          },
+          child: GridView.builder(
+            padding: const EdgeInsets.all(8),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+              childAspectRatio: 0.8,
             ),
-          ],
+            itemCount: statusProvider.savedStatuses.length,
+            itemBuilder: (context, index) {
+              final status = statusProvider.savedStatuses[index];
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => PreviewScreen(status: status),
+                    ),
+                  );
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Stack(
+                      children: [
+                        if (status.isVideo)
+                          Container(
+                            width: double.infinity,
+                            height: double.infinity,
+                            color: Colors.black.withOpacity(0.3),
+                            child: const Center(
+                              child: Icon(
+                                Icons.play_circle_outline,
+                                color: Colors.white,
+                                size: 32,
+                              ),
+                            ),
+                          ),
+                        Image.file(
+                          File(status.filePath),
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Colors.grey[300],
+                              child: const Center(
+                                child: Icon(
+                                  Icons.broken_image,
+                                  color: Colors.grey[600],
+                                  size: 32,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: GestureDetector(
+                            onTap: () async {
+                              await _showSavedActionDialog(context, status);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.6),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.more_vert,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
         );
       },
     );
-  }
-
-  Widget _buildErrorWidget(String error, StatusProvider statusProvider) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.error_outline,
-              size: 64,
-              color: Colors.red,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Something went wrong',
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              error,
-              style: const TextStyle(fontSize: 16, color: Colors.black54),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () {
-                statusProvider.clearError();
-                statusProvider.refreshStatuses();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryOrange,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Try Again'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyWidget(String type) {
-    final isImage = type == 'image';
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              isImage ? Icons.image_not_supported : Icons.videocam_off,
-              size: 80,
-              color: Colors.grey[400],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'No ${isImage ? 'images' : 'videos'} found',
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.black54,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Make sure WhatsApp has statuses and try refreshing',
-              style: TextStyle(fontSize: 16, color: Colors.grey),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () {
-                Provider.of<StatusProvider>(context, listen: false).refreshStatuses();
-              },
-              icon: const Icon(Icons.refresh),
-              label: const Text('Refresh'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryOrange,
-                foregroundColor: Colors.white,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptySavedWidget() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.bookmark_border,
-              size: 80,
-              color: Colors.grey,
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'No saved statuses yet',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.black54,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Save your first WhatsApp status to see it here',
-              style: TextStyle(fontSize: 16, color: Colors.grey),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () {
-                _tabController.animateTo(0); // Switch to Images tab
-              },
-              icon: const Icon(Icons.photo_library),
-              label: const Text('Browse Statuses'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryOrange,
-                foregroundColor: Colors.white,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _navigateToPreview(dynamic status) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => PreviewScreen(status: status),
-      ),
-    );
-  }
-
-  void _showRewardedAd() {
-    final adProvider = Provider.of<AdProvider>(context, listen: false);
-    final premiumProvider = Provider.of<PremiumProvider>(context, listen: false);
-    
-    adProvider.showRewardedAd(() {
-      premiumProvider.activatePremium(hours: 12);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Premium activated for 12 hours!'),
-          backgroundColor: Colors.green,
-        ),
-      );
-    });
   }
 }
