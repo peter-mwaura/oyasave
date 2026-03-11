@@ -22,8 +22,8 @@
 
 # Remove unused code
 -assumenosideeffects class **
--dontwarn class **
--dontnote class **
+-dontwarn ** 
+-dontnote ** 
 
 # Optimize for size
 -optimizations !code/simplification/arithmetic

@@ -22,8 +22,8 @@
 
 # Remove unused code
 -assumenosideeffects class **
--dontwarn class **
--dontnote class **
+-dontwarn ** 
+-dontnote ** 
 
 # Optimize for size
 -optimizations !code/simplification/arithmetic
@@ -43,3 +43,12 @@
 
 # Keep custom application class
 -keep class com.oyasave.oyasave.MainActivity
+
+# Keep R8/ProGuard optimizations
+-keepattributes *Annotation*
+-keepclassmembers class * {
+    @androidx.annotation.Keep <methods>;
+}
+
+# Keep Flutter engine
+-keep class io.flutter.embedding.engine.** { *; }
