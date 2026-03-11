@@ -60,6 +60,8 @@ class WhatsAppService {
       final prefs = await SharedPreferences.getInstance();
       bool previouslyGranted = prefs.getBool('storage_permission_granted') ?? false;
       
+      print('🔐 Permission Check - Previously granted: $previouslyGranted');
+      
       if (previouslyGranted) {
         // Verify we still have permission
         bool hasAnyPermission = false;
@@ -73,6 +75,7 @@ class WhatsAppService {
         
         for (Permission permission in permissionsToCheck) {
           final status = await permission.status;
+          print('🔐 Checking ${permission.toString()}: ${status.toString()}');
           if (status.isGranted) {
             hasAnyPermission = true;
             break;
@@ -80,13 +83,16 @@ class WhatsAppService {
         }
         
         if (hasAnyPermission) {
-          return true;
+          print('🔐 Permission still valid, skipping dialog');
+          return true; // Permission still valid, skip dialog
         } else {
+          // Permission was revoked, reset state
+          print('🔐 Permission was revoked, resetting state');
           await prefs.setBool('storage_permission_granted', false);
         }
       }
       
-      // Check current permissions
+      // Check current permissions without requesting
       bool hasAnyPermission = false;
       List<Permission> permissionsToCheck = [
         Permission.photos,
@@ -106,10 +112,12 @@ class WhatsAppService {
       
       // If we already have any permission, save state and return
       if (hasAnyPermission) {
+        print('🔐 Found existing permission, saving state');
         await prefs.setBool('storage_permission_granted', true);
         return true;
       }
       
+      print('🔐 No permissions found, requesting permissions');
       // Only request if no permissions are granted
       List<Permission> permissionsToRequest = [
         Permission.storage,
@@ -122,8 +130,10 @@ class WhatsAppService {
       bool hasPermission = statuses.values.any((status) => status.isGranted);
       
       if (hasPermission) {
+        print('🔐 Permission granted by user, saving state');
         await prefs.setBool('storage_permission_granted', true);
       } else {
+        print('🔐 Permission denied by user, saving state');
         await prefs.setBool('storage_permission_granted', false);
       }
       
