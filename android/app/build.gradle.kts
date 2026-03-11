@@ -24,10 +24,13 @@ android {
         applicationId = "com.oyasave.oyasave"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        minSdk = 23  // Android 6.0+ for better compatibility
+        targetSdk = 34  // Android 14 for latest features
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        
+        // Enable multidex for large apps
+        multiDexEnabled = true
     }
 
     buildTypes {
@@ -36,12 +39,20 @@ android {
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
             
-            // Enable R8/ProGuard for APK size optimization
+            // Enable R8/ProGuard for maximum APK size optimization
             isMinifyEnabled = true
             isShrinkResources = true
             
             // Use default ProGuard file for optimization
             proguardFiles(file("proguard-android.txt"))
+            
+            // Additional optimizations for smaller APK
+            ndk {
+                abiFilters "arm64-v8a", "armeabi-v7a"
+            }
+            
+            // Enable code shrinking and resource shrinking
+            proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
         }
     }
 }

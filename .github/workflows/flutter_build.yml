@@ -36,14 +36,16 @@ jobs:
       
     - name: Build APK (Release optimized for size)
       run: |
-        echo "Building APK with optimized settings..."
-        flutter build apk --release --shrink --no-tree-shake-icons
+        echo "Building APK with optimized settings for Amazon Appstore..."
+        flutter build apk --release --shrink --no-tree-shake-icons --split-per-abi
         echo "APK build completed successfully"
+        echo "APK files generated:"
+        ls -la build/app/outputs/flutter-apk/
       
-    - name: Upload APK artifact
+    - name: Upload APK artifacts
       uses: actions/upload-artifact@v4
       with:
         name: oyasave-apk
-        path: build/app/outputs/flutter-apk/app-release.apk
+        path: build/app/outputs/flutter-apk/
         retention-days: 30
 # Build trigger - Wed Mar 11 07:10:23 AM EAT 2026
