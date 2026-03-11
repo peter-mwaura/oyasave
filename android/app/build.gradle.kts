@@ -40,8 +40,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             
-            // Optimize for low-end devices
-            proguardFiles(getDefaultProguardFile("proguard-rules.pro"))
+            // Use default ProGuard file for optimization
+            proguardFiles(file("proguard-android.txt"))
         }
     }
 }
