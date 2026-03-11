@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:path/path.dart' as path;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/status_model.dart';
 
 class WhatsAppService {
@@ -55,7 +56,47 @@ class WhatsAppService {
 
   static Future<bool> requestStoragePermission() async {
     if (Platform.isAndroid) {
-      // Check if we already have permission before requesting
+      print('🔐 CHECKING PERMISSION STATUS...');
+      
+      // Check if we previously granted permissions
+      final prefs = await SharedPreferences.getInstance();
+      bool previouslyGranted = prefs.getBool('storage_permission_granted') ?? false;
+      
+      if (previouslyGranted) {
+        print('✅ PREVIOUSLY GRANTED PERMISSION DETECTED - Verifying...');
+        
+        // Verify we still have the permission
+        bool hasAnyPermission = false;
+        List<Permission> permissionsToCheck = [
+          Permission.photos,
+          Permission.videos,
+          Permission.audio,
+          Permission.storage,
+          Permission.manageExternalStorage,
+        ];
+        
+        for (Permission permission in permissionsToCheck) {
+          final status = await permission.status;
+          print('🔐 ${permission.toString()}: ${status.isGranted ? "GRANTED" : "DENIED"}');
+          
+          if (status.isGranted) {
+            hasAnyPermission = true;
+            print('✅ PERMISSION STILL VALID: ${permission.toString()}');
+            break;
+          }
+        }
+        
+        if (hasAnyPermission) {
+          print('✅ PERMISSIONS STILL VALID - Skipping request');
+          return true;
+        } else {
+          print('⚠️ PERMISSIONS REVOKED - Need to request again');
+          await prefs.setBool('storage_permission_granted', false);
+        }
+      }
+      
+      // Check current permissions
+      bool hasAnyPermission = false;
       List<Permission> permissionsToCheck = [
         Permission.photos,
         Permission.videos,
@@ -64,38 +105,53 @@ class WhatsAppService {
         Permission.manageExternalStorage,
       ];
       
-      print('🔐 CHECKING EXISTING PERMISSIONS...');
-      
-      // Check current permission status
-      Map<Permission, PermissionStatus> currentStatuses = {};
       for (Permission permission in permissionsToCheck) {
         final status = await permission.status;
-        currentStatuses[permission] = status;
         print('🔐 ${permission.toString()}: ${status.isGranted ? "GRANTED" : "DENIED"}');
+        
+        if (status.isGranted) {
+          hasAnyPermission = true;
+          print('✅ FOUND GRANTED PERMISSION: ${permission.toString()}');
+          break;
+        }
       }
       
-      // Check if we already have all needed permissions
-      bool alreadyGranted = permissionsToCheck.every((permission) => 
-        currentStatuses[permission]?.isGranted == true
-      );
-      
-      if (alreadyGranted) {
-        print('✅ PERMISSIONS ALREADY GRANTED - Skipping request');
+      // If we already have any permission, save state and return
+      if (hasAnyPermission) {
+        print('✅ PERMISSIONS ALREADY GRANTED - Saving state');
+        await prefs.setBool('storage_permission_granted', true);
         return true;
       }
       
-      // Only request if permissions are not granted
-      print('🔐 REQUESTING NEW PERMISSIONS...');
-      Map<Permission, PermissionStatus> statuses = await permissionsToCheck.request();
+      // Only request if no permissions are granted
+      print('🔐 NO PERMISSIONS FOUND - Requesting new permissions...');
       
-      // Check if we got at least one of the required permissions
-      bool hasPermission = statuses[Permission.photos]?.isGranted == true ||
-                          statuses[Permission.videos]?.isGranted == true ||
-                          statuses[Permission.storage]?.isGranted == true ||
-                          statuses[Permission.manageExternalStorage]?.isGranted == true;
+      List<Permission> permissionsToRequest = [
+        Permission.storage,  // Most reliable for Android 12 and below
+        Permission.photos,   // For Android 13+
+        Permission.videos,   // For Android 13+
+        Permission.manageExternalStorage,  // For broader access
+      ];
       
-      print('🔐 PERMISSION RESULT: $hasPermission');
-      print('🔐 PERMISSION STATUSES: $statuses');
+      Map<Permission, PermissionStatus> statuses = await permissionsToRequest.request();
+      
+      print('🔐 PERMISSION REQUEST RESULTS:');
+      for (var entry in statuses.entries) {
+        print('🔐 ${entry.key.toString()}: ${entry.value.isGranted ? "GRANTED" : "DENIED"}');
+      }
+      
+      // Check if we got at least one permission
+      bool hasPermission = statuses.values.any((status) => status.isGranted);
+      
+      if (hasPermission) {
+        print('✅ PERMISSION GRANTED - Saving state');
+        await prefs.setBool('storage_permission_granted', true);
+      } else {
+        print('❌ PERMISSION DENIED');
+        await prefs.setBool('storage_permission_granted', false);
+      }
+      
+      print('🔐 FINAL PERMISSION RESULT: $hasPermission');
       
       return hasPermission;
     }
