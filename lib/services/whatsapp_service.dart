@@ -92,29 +92,32 @@ class WhatsAppService {
         }
       }
       
-      // Check current permissions without requesting
-      bool hasAnyPermission = false;
-      List<Permission> permissionsToCheck = [
-        Permission.photos,
-        Permission.videos,
-        Permission.audio,
-        Permission.storage,
-        Permission.manageExternalStorage,
-      ];
-      
-      for (Permission permission in permissionsToCheck) {
-        final status = await permission.status;
-        if (status.isGranted) {
-          hasAnyPermission = true;
-          break;
+      // ADDITIONAL CHECK: Try to get permission status without requesting
+      try {
+        bool hasAnyPermission = false;
+        List<Permission> permissionsToCheck = [
+          Permission.photos,
+          Permission.videos,
+          Permission.audio,
+          Permission.storage,
+          Permission.manageExternalStorage,
+        ];
+        
+        for (Permission permission in permissionsToCheck) {
+          final status = await permission.status;
+          if (status.isGranted) {
+            hasAnyPermission = true;
+            break;
+          }
         }
-      }
-      
-      // If we already have any permission, save state and return
-      if (hasAnyPermission) {
-        print('🔐 Found existing permission, saving state');
-        await prefs.setBool('storage_permission_granted', true);
-        return true;
+        
+        if (hasAnyPermission) {
+          print('🔐 Found existing permission on second check, saving state');
+          await prefs.setBool('storage_permission_granted', true);
+          return true;
+        }
+      } catch (e) {
+        print('🔐 Error checking permissions: $e');
       }
       
       print('🔐 No permissions found, requesting permissions');

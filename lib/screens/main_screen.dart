@@ -30,6 +30,8 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   Future<void> _initializeApp() async {
     final statusProvider = Provider.of<StatusProvider>(context, listen: false);
     
+    print('🔐 App initialization started');
+    
     // Check if we already have permission before requesting
     bool hasPermission = await statusProvider.checkPermissionStatus();
     
@@ -47,6 +49,8 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         statusProvider.loadStatuses();
       }
     }
+    
+    print('🔐 App initialization completed');
   }
 
   @override
