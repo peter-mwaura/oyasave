@@ -23,14 +23,20 @@ class StatusProvider with ChangeNotifier {
     notifyListeners();
 
     try {
+      print('🔐 REQUESTING STORAGE PERMISSION...');
       _hasPermission = await WhatsAppService.requestStoragePermission();
+      print('🔐 PERMISSION RESULT: $_hasPermission');
+      
       if (_hasPermission) {
+        print('✅ PERMISSION GRANTED - Loading statuses...');
         await loadStatuses();
       } else {
-        _errorMessage = 'Storage permission is required to access WhatsApp statuses. Please grant permission to continue.';
+        _errorMessage = '❌ Storage permission denied. OyaSave needs storage access to read WhatsApp statuses. Please grant permission in Settings.';
+        print('❌ PERMISSION DENIED');
       }
     } catch (e) {
-      _errorMessage = 'Failed to request permission: $e';
+      _errorMessage = '❌ Failed to request permission: $e';
+      print('❌ PERMISSION ERROR: $e');
     }
 
     _isLoading = false;
@@ -39,7 +45,7 @@ class StatusProvider with ChangeNotifier {
 
   Future<void> loadStatuses() async {
     if (!_hasPermission) {
-      _errorMessage = 'Storage permission is required to access WhatsApp statuses. Please grant permission to continue.';
+      _errorMessage = '❌ Storage permission required. Please grant permission first.';
       notifyListeners();
       return;
     }
@@ -49,17 +55,27 @@ class StatusProvider with ChangeNotifier {
     notifyListeners();
 
     try {
+      print('📱 LOADING WHATSAPP STATUSES...');
       final statuses = await WhatsAppService.getStatuses();
+      print('📱 LOADED ${statuses.length} TOTAL STATUSES');
+      
       _imageStatuses = statuses.where((s) => s.isImage).toList();
       _videoStatuses = statuses.where((s) => s.isVideo).toList();
+      
+      print('📱 IMAGES: ${_imageStatuses.length}');
+      print('📱 VIDEOS: ${_videoStatuses.length}');
+      
       await _loadSavedStatuses();
       
-      // If no statuses found, show helpful message
       if (statuses.isEmpty) {
-        _errorMessage = 'No WhatsApp statuses found. Make sure WhatsApp has active statuses and try refreshing.';
+        _errorMessage = '⚠️ No WhatsApp statuses found. Make sure:\n• WhatsApp has active statuses\n• WhatsApp is installed and updated\n• Storage permission is granted\n• Try refreshing the app';
+        print('⚠️ NO STATUSES FOUND');
+      } else {
+        print('✅ SUCCESS: Statuses loaded successfully');
       }
     } catch (e) {
-      _errorMessage = 'Failed to load statuses: $e';
+      _errorMessage = '❌ Failed to load statuses: $e\n\nTry:\n• Granting storage permission\n• Restarting the app\n• Checking WhatsApp has statuses';
+      print('❌ LOAD ERROR: $e');
     }
 
     _isLoading = false;

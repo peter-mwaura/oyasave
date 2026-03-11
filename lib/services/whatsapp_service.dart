@@ -5,52 +5,87 @@ import 'package:path/path.dart' as path;
 import '../models/status_model.dart';
 
 class WhatsAppService {
+  // COMPREHENSIVE WhatsApp paths - covers ALL devices and versions
   static const List<String> _whatsappPaths = [
-    // WhatsApp Business paths (priority first since user has Business)
-    '/storage/emulated-0/WhatsApp Business/Media/.Statuses',  // User's exact path
+    
+    // WHATSAPP BUSINESS - Most common paths (priority)
+    '/storage/emulated-0/WhatsApp Business/Media/.Statuses',  // User's device
+    '/storage/emulated/0/WhatsApp Business/Media/.Statuses',  // Standard
     '/storage/emulated/0/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
-    '/storage/emulated/0/WhatsApp Business/Media/.Statuses',
-    '/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
-    
-    // Regular WhatsApp paths
-    '/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
-    '/WhatsApp/Media/.Statuses',
-    '/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
-    '/storage/emulated/0/WhatsApp/Media/.Statuses',
-    
-    // Alternative paths
-    '/storage/emulated/0/Android/data/com.whatsapp/WhatsApp/Media/.Statuses',
     '/storage/emulated/0/Android/data/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
-    '/sdcard/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
-    '/sdcard/WhatsApp/Media/.Statuses',
+    '/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
+    '/Android/data/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
+    '/sdcard/WhatsApp Business/Media/.Statuses',
     '/sdcard/Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
-    '/storage/emulated/0/Android/data/com.whatsapp/files/Statuses',
-    '/storage/emulated/0/Android/data/com.whatsapp.w4b/files/Statuses',
-    '/storage/emulated/0/WhatsApp/Media/WhatsApp Images',
-    '/storage/emulated/0/WhatsApp/Media/WhatsApp Video',
-    '/storage/emulated/0/WhatsApp/Media/.statuses',
-    '/storage/emulated/0/WhatsApp/Media/Statuses',
+    '/sdcard/Android/data/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses',
+    
+    // NORMAL WHATSAPP - Most common paths
+    '/storage/emulated-0/WhatsApp/Media/.Statuses',  // User's device format
+    '/storage/emulated/0/WhatsApp/Media/.Statuses',  // Standard
+    '/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
+    '/storage/emulated/0/Android/data/com.whatsapp/WhatsApp/Media/.Statuses',
+    '/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
+    '/Android/data/com.whatsapp/WhatsApp/Media/.Statuses',
+    '/sdcard/WhatsApp/Media/.Statuses',
+    '/sdcard/Android/media/com.whatsapp/WhatsApp/Media/.Statuses',
+    '/sdcard/Android/data/com.whatsapp/WhatsApp/Media/.Statuses',
+    
+    // ALTERNATIVE PATHS - Different device manufacturers
+    '/storage/emulated-0/WhatsApp/Media/WhatsApp Images',
+    '/storage/emulated-0/WhatsApp/Media/WhatsApp Video',
+    '/storage/emulated-0/WhatsApp/Media/.statuses',
+    '/storage/emulated-0/WhatsApp/Media/Statuses',
+    '/storage/emulated-0/Android/data/com.whatsapp/files/Statuses',
+    '/storage/emulated-0/Android/data/com.whatsapp.w4b/files/Statuses',
     '/sdcard/Android/data/com.whatsapp/files/Statuses',
     '/sdcard/Android/data/com.whatsapp.w4b/files/Statuses',
+    
+    // LEGACY PATHS - Older Android versions
+    '/storage/emulated/legacy/WhatsApp/Media/.Statuses',
+    '/storage/emulated/legacy/WhatsApp Business/Media/.Statuses',
+    '/storage/WhatsApp/Media/.Statuses',
+    '/storage/WhatsApp Business/Media/.Statuses',
+    
+    // MANUFACTURER SPECIFIC - Samsung, Xiaomi, etc.
+    '/storage/emulated/0/Android/data/com.whatsapp.w4b/files/Statuses',
+    '/storage/emulated/0/Android/data/com.whatsapp/files/Statuses',
+    '/sdcard/Android/obb/com.whatsapp/files/Statuses',
+    '/sdcard/Android/obb/com.whatsapp.w4b/files/Statuses',
   ];
 
   static Future<bool> requestStoragePermission() async {
     if (Platform.isAndroid) {
-      final androidInfo = await _getAndroidVersion();
+      // Try multiple permission approaches for maximum compatibility
+      List<Permission> permissions = [];
       
-      if (androidInfo >= 33) {
-        // Android 13+ - Use new media permissions
-        final imagesPermission = await Permission.photos.request();
-        final videosPermission = await Permission.videos.request();
-        
-        return imagesPermission.isGranted && videosPermission.isGranted;
-      } else {
-        // Android 12 and below - Use storage permission
-        final storagePermission = await Permission.storage.request();
-        return storagePermission.isGranted;
-      }
+      // Android 13+ (API 33+) needs media permissions
+      permissions.add(Permission.photos);
+      permissions.add(Permission.videos);
+      permissions.add(Permission.audio);
+      
+      // Android 12 and below needs storage permission
+      permissions.add(Permission.storage);
+      
+      // Additional permissions for better access
+      permissions.add(Permission.manageExternalStorage);
+      
+      print('Requesting permissions: ${permissions.map((p) => p.toString()).toList()}');
+      
+      // Request all permissions
+      Map<Permission, PermissionStatus> statuses = await permissions.request();
+      
+      // Check if we have at least one of the required permissions
+      bool hasPermission = statuses[Permission.photos]?.isGranted == true ||
+                          statuses[Permission.videos]?.isGranted == true ||
+                          statuses[Permission.storage]?.isGranted == true ||
+                          statuses[Permission.manageExternalStorage]?.isGranted == true;
+      
+      print('Permission granted: $hasPermission');
+      print('Permission statuses: $statuses');
+      
+      return hasPermission;
     }
-    return true; // iOS doesn't need these permissions for this use case
+    return true; // iOS doesn't need these permissions
   }
 
   static Future<int> _getAndroidVersion() async {
@@ -90,33 +125,77 @@ class WhatsAppService {
 
   static Future<Directory?> _getWhatsAppDirectory(String relativePath) async {
     try {
-      // Try multiple approaches to find the WhatsApp directory
+      print('🔍 CHECKING PATH: $relativePath');
+      
+      // Try multiple path variations for this relative path
       List<String> possiblePaths = [
-        relativePath,
-        '/storage/emulated/0$relativePath',
-        '/sdcard$relativePath',
+        relativePath,  // Direct path
+        '/storage/emulated-0$relativePath',  // User's device format
+        '/storage/emulated/0$relativePath',  // Standard format
+        '/sdcard$relativePath',  // Alternative format
+        '/storage$relativePath',  // Base storage
       ];
       
       for (String path in possiblePaths) {
+        print('🔎 TRYING: $path');
         final directory = Directory(path);
-        if (await directory.exists()) {
-          return directory;
+        
+        try {
+          final exists = await directory.exists();
+          print('📁 EXISTS: $exists');
+          
+          if (exists) {
+            print('✅ FOUND DIRECTORY: $path');
+            
+            // Verify we can access and list files
+            try {
+              final files = await directory.list().toList();
+              print('📂 FILES COUNT: ${files.length}');
+              
+              if (files.isNotEmpty) {
+                print('📋 SAMPLE FILES:');
+                for (var file in files.take(3)) {
+                  print('   - ${file.path}');
+                }
+                print('✅ SUCCESS: Directory accessible with files');
+                return directory;
+              } else {
+                print('⚠️  WARNING: Directory exists but empty');
+                return directory; // Still return, might be temporary
+              }
+            } catch (e) {
+              print('❌ ERROR listing files: $e');
+              print('⚠️  Returning directory anyway (might be permission issue)');
+              return directory;
+            }
+          }
+        } catch (e) {
+          print('❌ ERROR checking path $path: $e');
         }
       }
       
       // Try using external storage directory as base
-      final externalDir = await getExternalStorageDirectory();
-      if (externalDir != null) {
-        final fullPath = path.join(externalDir.path.split('Android')[0], relativePath);
-        final directory = Directory(fullPath);
-        
-        if (await directory.exists()) {
-          return directory;
+      try {
+        final externalDir = await getExternalStorageDirectory();
+        if (externalDir != null) {
+          final fullPath = path.join(externalDir.path.split('Android')[0], relativePath);
+          print('🔎 TRYING EXTERNAL: $fullPath');
+          final directory = Directory(fullPath);
+          
+          if (await directory.exists()) {
+            print('✅ FOUND EXTERNAL: $fullPath');
+            return directory;
+          }
         }
+      } catch (e) {
+        print('❌ ERROR with external storage: $e');
       }
+      
     } catch (e) {
-      print('Error getting WhatsApp directory: $e');
+      print('❌ FATAL ERROR getting WhatsApp directory: $e');
     }
+    
+    print('❌ NO DIRECTORY FOUND for: $relativePath');
     return null;
   }
 

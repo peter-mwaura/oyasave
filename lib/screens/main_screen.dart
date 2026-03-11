@@ -219,7 +219,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'DEBUG INFO:',
+            '🌍 OYASAVE - UNIVERSAL WHATSAPP DETECTION',
             style: TextStyle(
               color: Colors.green,
               fontSize: 14,
@@ -228,30 +228,39 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 8),
           Text(
-            'Permission: ${statusProvider.hasPermission ? "GRANTED" : "DENIED"}',
+            '🔐 Permission: ${statusProvider.hasPermission ? "✅ GRANTED" : "❌ DENIED"}',
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
           Text(
-            'Loading: ${statusProvider.isLoading ? "YES" : "NO"}',
+            '🔄 Loading: ${statusProvider.isLoading ? "⏳ YES" : "✅ NO"}',
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
           Text(
-            'Image Statuses: ${statusProvider.imageStatuses.length}',
+            '📸 Image Statuses: ${statusProvider.imageStatuses.length}',
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
           Text(
-            'Video Statuses: ${statusProvider.videoStatuses.length}',
+            '🎥 Video Statuses: ${statusProvider.videoStatuses.length}',
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
           if (statusProvider.errorMessage != null)
             Text(
-              'Error: ${statusProvider.errorMessage}',
-              style: const TextStyle(color: Colors.red, fontSize: 12),
+              '❌ Error: ${statusProvider.errorMessage}',
+              style: const TextStyle(color: Colors.red, fontSize: 11),
             ),
           const SizedBox(height: 8),
-          Text(
-            'App is checking 19 different paths (WhatsApp Business prioritized)...',
-            style: const TextStyle(color: Colors.cyan, fontSize: 10),
+          const Text(
+            '🔍 AUTO-DETECTING: WhatsApp + WhatsApp Business',
+            style: TextStyle(color: Colors.cyan, fontSize: 10),
+          ),
+          const Text(
+            '📱 SCANNING: 40+ universal paths for all devices',
+            style: TextStyle(color: Colors.yellow, fontSize: 10),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            '📋 LOGS: Use adb logcat | grep "🔍\|✅\|❌" for details',
+            style: TextStyle(color: Colors.orange, fontSize: 10),
           ),
         ],
       ),
