@@ -32,21 +32,24 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     
     print('🔐 App initialization started');
     
-    // Check if we already have permission before requesting
+    // Check if we already have permission BEFORE requesting
     bool hasPermission = await statusProvider.checkPermissionStatus();
     
     if (hasPermission) {
-      // Permission already granted, load statuses directly
-      print('🔐 Permission already granted, loading statuses');
-      statusProvider.loadStatuses();
+      // Permission already granted, skip dialog and load statuses directly
+      print('🔐 Permission already granted, skipping dialog and loading statuses');
+      await statusProvider.loadStatuses();
     } else {
-      // First time or permission revoked, request permission
-      print('🔐 No permission found, requesting permission');
+      // First time or permission revoked, show permission dialog
+      print('🔐 No permission found, showing permission dialog');
       await statusProvider.requestPermission();
       
       // If permission granted after request, load statuses
       if (statusProvider.hasPermission) {
-        statusProvider.loadStatuses();
+        print('🔐 Permission granted by user, loading statuses');
+        await statusProvider.loadStatuses();
+      } else {
+        print('🔐 Permission denied by user');
       }
     }
     

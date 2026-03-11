@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'dart:io';
 import '../models/status_model.dart';
 import '../services/whatsapp_service.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class StatusProvider with ChangeNotifier {
   List<StatusModel> _imageStatuses = [];
@@ -18,7 +20,34 @@ class StatusProvider with ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<bool> checkPermissionStatus() async {
-    return await WhatsAppService.requestStoragePermission();
+    // This method should ONLY check permissions, NEVER request them
+    if (Platform.isAndroid) {
+      try {
+        // Check individual permissions without requesting
+        List<Permission> permissionsToCheck = [
+          Permission.photos,
+          Permission.videos,
+          Permission.audio,
+          Permission.storage,
+          Permission.manageExternalStorage,
+        ];
+        
+        for (Permission permission in permissionsToCheck) {
+          final status = await permission.status;
+          if (status.isGranted) {
+            print('🔐 Permission check: ${permission.toString()} is granted');
+            return true; // Found at least one granted permission
+          }
+        }
+        
+        print('🔐 Permission check: No permissions granted');
+        return false; // No permissions found
+      } catch (e) {
+        print('🔐 Permission check error: $e');
+        return false;
+      }
+    }
+    return true; // iOS doesn't need these permissions
   }
 
   Future<void> requestPermission() async {
