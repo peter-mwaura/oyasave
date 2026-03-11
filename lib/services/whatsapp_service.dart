@@ -56,16 +56,12 @@ class WhatsAppService {
 
   static Future<bool> requestStoragePermission() async {
     if (Platform.isAndroid) {
-      print('🔐 CHECKING PERMISSION STATUS...');
-      
       // Check if we previously granted permissions
       final prefs = await SharedPreferences.getInstance();
       bool previouslyGranted = prefs.getBool('storage_permission_granted') ?? false;
       
       if (previouslyGranted) {
-        print('✅ PREVIOUSLY GRANTED PERMISSION DETECTED - Verifying...');
-        
-        // Verify we still have the permission
+        // Verify we still have permission
         bool hasAnyPermission = false;
         List<Permission> permissionsToCheck = [
           Permission.photos,
@@ -77,20 +73,15 @@ class WhatsAppService {
         
         for (Permission permission in permissionsToCheck) {
           final status = await permission.status;
-          print('🔐 ${permission.toString()}: ${status.isGranted ? "GRANTED" : "DENIED"}');
-          
           if (status.isGranted) {
             hasAnyPermission = true;
-            print('✅ PERMISSION STILL VALID: ${permission.toString()}');
             break;
           }
         }
         
         if (hasAnyPermission) {
-          print('✅ PERMISSIONS STILL VALID - Skipping request');
           return true;
         } else {
-          print('⚠️ PERMISSIONS REVOKED - Need to request again');
           await prefs.setBool('storage_permission_granted', false);
         }
       }
@@ -107,51 +98,34 @@ class WhatsAppService {
       
       for (Permission permission in permissionsToCheck) {
         final status = await permission.status;
-        print('🔐 ${permission.toString()}: ${status.isGranted ? "GRANTED" : "DENIED"}');
-        
         if (status.isGranted) {
           hasAnyPermission = true;
-          print('✅ FOUND GRANTED PERMISSION: ${permission.toString()}');
           break;
         }
       }
       
       // If we already have any permission, save state and return
       if (hasAnyPermission) {
-        print('✅ PERMISSIONS ALREADY GRANTED - Saving state');
         await prefs.setBool('storage_permission_granted', true);
         return true;
       }
       
       // Only request if no permissions are granted
-      print('🔐 NO PERMISSIONS FOUND - Requesting new permissions...');
-      
       List<Permission> permissionsToRequest = [
-        Permission.storage,  // Most reliable for Android 12 and below
-        Permission.photos,   // For Android 13+
-        Permission.videos,   // For Android 13+
-        Permission.manageExternalStorage,  // For broader access
+        Permission.storage,
+        Permission.photos,
+        Permission.videos,
+        Permission.manageExternalStorage,
       ];
       
       Map<Permission, PermissionStatus> statuses = await permissionsToRequest.request();
-      
-      print('🔐 PERMISSION REQUEST RESULTS:');
-      for (var entry in statuses.entries) {
-        print('🔐 ${entry.key.toString()}: ${entry.value.isGranted ? "GRANTED" : "DENIED"}');
-      }
-      
-      // Check if we got at least one permission
       bool hasPermission = statuses.values.any((status) => status.isGranted);
       
       if (hasPermission) {
-        print('✅ PERMISSION GRANTED - Saving state');
         await prefs.setBool('storage_permission_granted', true);
       } else {
-        print('❌ PERMISSION DENIED');
         await prefs.setBool('storage_permission_granted', false);
       }
-      
-      print('🔐 FINAL PERMISSION RESULT: $hasPermission');
       
       return hasPermission;
     }
@@ -166,37 +140,34 @@ class WhatsAppService {
   static Future<List<StatusModel>> getStatuses() async {
     List<StatusModel> statuses = [];
     
-    print('Starting to scan for WhatsApp statuses...');
-    
     for (String whatsappPath in _whatsappPaths) {
       try {
-        print('Trying path: $whatsappPath');
         final directory = await _getWhatsAppDirectory(whatsappPath);
         if (directory != null) {
-          print('Found directory: ${directory.path}');
           final folderStatuses = await _scanDirectory(directory);
-          print('Found ${folderStatuses.length} statuses in ${directory.path}');
           statuses.addAll(folderStatuses);
-        } else {
-          print('Directory not found: $whatsappPath');
         }
       } catch (e) {
-        print('Error scanning $whatsappPath: $e');
+        // Continue with other paths if one fails
+        continue;
       }
     }
     
-    print('Total statuses found: ${statuses.length}');
+    // Remove duplicates (same file from different paths)
+    final uniqueStatuses = <String, StatusModel>{};
+    for (final status in statuses) {
+      uniqueStatuses[status.fileName] = status;
+    }
+    final finalStatuses = uniqueStatuses.values.toList();
     
     // Sort by modified date (newest first)
-    statuses.sort((a, b) => b.modifiedDate.compareTo(a.modifiedDate));
+    finalStatuses.sort((a, b) => b.modifiedDate.compareTo(a.modifiedDate));
     
-    return statuses;
+    return finalStatuses;
   }
 
   static Future<Directory?> _getWhatsAppDirectory(String relativePath) async {
     try {
-      print('🔍 CHECKING PATH: $relativePath');
-      
       // Try multiple path variations for this relative path
       List<String> possiblePaths = [
         relativePath,  // Direct path
@@ -207,40 +178,27 @@ class WhatsAppService {
       ];
       
       for (String path in possiblePaths) {
-        print('🔎 TRYING: $path');
         final directory = Directory(path);
         
         try {
           final exists = await directory.exists();
-          print('📁 EXISTS: $exists');
           
           if (exists) {
-            print('✅ FOUND DIRECTORY: $path');
-            
             // Verify we can access and list files
             try {
               final files = await directory.list().toList();
-              print('📂 FILES COUNT: ${files.length}');
               
               if (files.isNotEmpty) {
-                print('📋 SAMPLE FILES:');
-                for (var file in files.take(3)) {
-                  print('   - ${file.path}');
-                }
-                print('✅ SUCCESS: Directory accessible with files');
                 return directory;
-              } else {
-                print('⚠️  WARNING: Directory exists but empty');
-                return directory; // Still return, might be temporary
               }
             } catch (e) {
-              print('❌ ERROR listing files: $e');
-              print('⚠️  Returning directory anyway (might be permission issue)');
+              // Even if listing fails, return the directory
               return directory;
             }
           }
         } catch (e) {
-          print('❌ ERROR checking path $path: $e');
+          // Continue with next path
+          continue;
         }
       }
       
@@ -249,23 +207,19 @@ class WhatsAppService {
         final externalDir = await getExternalStorageDirectory();
         if (externalDir != null) {
           final fullPath = path.join(externalDir.path.split('Android')[0], relativePath);
-          print('🔎 TRYING EXTERNAL: $fullPath');
           final directory = Directory(fullPath);
           
           if (await directory.exists()) {
-            print('✅ FOUND EXTERNAL: $fullPath');
             return directory;
           }
         }
       } catch (e) {
-        print('❌ ERROR with external storage: $e');
+        // Continue and return null
       }
-      
     } catch (e) {
-      print('❌ FATAL ERROR getting WhatsApp directory: $e');
+      // Return null on any error
     }
     
-    print('❌ NO DIRECTORY FOUND for: $relativePath');
     return null;
   }
 

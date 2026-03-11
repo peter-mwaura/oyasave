@@ -219,7 +219,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            '🌍 OYASAVE - UNIVERSAL WHATSAPP DETECTION',
+            '🌍 OYASAVE - WhatsApp Status Saver',
             style: TextStyle(
               color: Colors.green,
               fontSize: 14,
@@ -228,11 +228,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 8),
           Text(
-            '🔐 Permission: ${statusProvider.hasPermission ? "✅ GRANTED (Persistent)" : "❌ DENIED"}',
-            style: const TextStyle(color: Colors.white, fontSize: 12),
-          ),
-          Text(
-            '🔄 Loading: ${statusProvider.isLoading ? "⏳ YES" : "✅ NO"}',
+            '🔐 Permission: ${statusProvider.hasPermission ? "✅ Granted" : "❌ Denied"}',
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
           Text(
@@ -245,49 +241,17 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           ),
           if (statusProvider.errorMessage != null)
             Text(
-              '❌ Error: ${statusProvider.errorMessage}',
+              '❌ ${statusProvider.errorMessage}',
               style: const TextStyle(color: Colors.red, fontSize: 11),
             ),
-          const SizedBox(height: 8),
-          const Text(
-            '🔍 AUTO-DETECTING: WhatsApp + WhatsApp Business',
-            style: TextStyle(color: Colors.cyan, fontSize: 10),
-          ),
-          const Text(
-            '📱 SCANNING: 40+ universal paths for all devices',
-            style: TextStyle(color: Colors.yellow, fontSize: 10),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            '💡 PERMISSION PERSISTENCE: Granted permissions remembered',
-            style: TextStyle(color: Colors.green, fontSize: 10),
-          ),
-          const Text(
-            '📱 No re-prompting after first grant',
-            style: TextStyle(color: Colors.white, fontSize: 9),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            '🔧 MANUAL OVERRIDE (if auto-detect fails):',
-            style: TextStyle(color: Colors.orange, fontSize: 10),
-          ),
-          const Text(
-            'Copy this path and set in app settings:',
-            style: TextStyle(color: Colors.white, fontSize: 9),
-          ),
-          const Text(
-            '/storage/emulated-0/WhatsApp Business/Media/.Statuses',
-            style: TextStyle(
-              color: Colors.green, 
-              fontSize: 9,
-              fontFamily: 'monospace',
+          if (statusProvider.imageStatuses.isEmpty && statusProvider.videoStatuses.isEmpty && !statusProvider.isLoading && statusProvider.hasPermission)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: const Text(
+                '💡 No statuses found? Make sure WhatsApp has active statuses',
+                style: TextStyle(color: Colors.yellow, fontSize: 10),
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            '📋 LOGS: Use adb logcat | grep "�\|✅\|❌" for details',
-            style: TextStyle(color: Colors.orange, fontSize: 10),
-          ),
         ],
       ),
     );
