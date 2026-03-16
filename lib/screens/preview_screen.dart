@@ -302,6 +302,14 @@ class _PreviewScreenState extends State<PreviewScreen> {
   }
 
   Future<void> _shareStatus() async {
+    final premiumProvider = Provider.of<PremiumProvider>(context, listen: false);
+    
+    // Check if user can share HD (premium feature)
+    if (!premiumProvider.canSaveHD()) {
+      _showPremiumDialog();
+      return;
+    }
+
     try {
       await Share.shareXFiles(
         [XFile(widget.status.path)],
@@ -321,24 +329,20 @@ class _PreviewScreenState extends State<PreviewScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Unlock HD Saves'),
+        title: const Text('Unlock Premium Features'),
         content: const Text(
-          'Watch a short ad to unlock HD quality saves for 12 hours. This helps us keep the app free!',
+          'Watch a short ad to unlock HD quality saves and shares for 12 hours. This helps us keep the app free!',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('Cancel'),
           ),
-          ElevatedButton(
+          TextButton(
             onPressed: () {
               Navigator.of(context).pop();
               _showRewardedAd();
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryOrange,
-              foregroundColor: Colors.white,
-            ),
             child: const Text('Watch Ad'),
           ),
         ],
