@@ -126,7 +126,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                       const SizedBox(width: 8),
                       const Expanded(
                         child: Text(
-                          'Watch ads to unlock HD saves for 12 hours',
+                          'Watch ads to unlock HD saves for 3 hours',
                           style: TextStyle(
                             color: AppTheme.deepPurple,
                             fontSize: 14,
@@ -375,10 +375,10 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     final premiumProvider = Provider.of<PremiumProvider>(context, listen: false);
     
     adProvider.showRewardedAd(() {
-      premiumProvider.activatePremium(hours: 12);
+      premiumProvider.activatePremium(hours: 3);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Premium activated for 12 hours!'),
+          content: Text('Premium activated for 3 hours!'),
           backgroundColor: Colors.green,
         ),
       );

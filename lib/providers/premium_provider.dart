@@ -62,7 +62,7 @@ class PremiumProvider with ChangeNotifier {
     });
   }
 
-  Future<void> activatePremium({int hours = 12}) async {
+  Future<void> activatePremium({int hours = 3}) async {
     _premiumExpiry = DateTime.now().add(Duration(hours: hours));
     _isPremium = true;
     await _savePremiumStatus();

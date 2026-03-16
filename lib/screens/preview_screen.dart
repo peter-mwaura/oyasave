@@ -331,7 +331,7 @@ class _PreviewScreenState extends State<PreviewScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Unlock Premium Features'),
         content: const Text(
-          'Watch a short ad to unlock HD quality saves and shares for 12 hours. This helps us keep the app free!',
+          'Watch a short ad to unlock HD quality saves and shares for 3 hours. This helps us keep the app free!',
         ),
         actions: [
           TextButton(
