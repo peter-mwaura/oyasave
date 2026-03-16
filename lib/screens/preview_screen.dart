@@ -11,10 +11,12 @@ import '../utils/theme.dart';
 
 class PreviewScreen extends StatefulWidget {
   final StatusModel status;
+  final bool isSavedItem;
 
   const PreviewScreen({
     super.key,
     required this.status,
+    this.isSavedItem = false,
   });
 
   @override
@@ -25,6 +27,7 @@ class _PreviewScreenState extends State<PreviewScreen> {
   VideoPlayerController? _videoController;
   bool _isPlaying = false;
   bool _isSaving = false;
+  bool _isDeleting = false;
 
   @override
   void initState() {
@@ -169,12 +172,12 @@ class _PreviewScreenState extends State<PreviewScreen> {
                   onPressed: _togglePlayPause,
                 ),
               
-              // Save button
+              // Save/Delete button
               _buildControlButton(
-                icon: Icons.download,
-                label: 'Save',
-                onPressed: _saveStatus,
-                isLoading: _isSaving,
+                icon: widget.isSavedItem ? Icons.delete : Icons.download,
+                label: widget.isSavedItem ? 'Delete' : 'Save',
+                onPressed: widget.isSavedItem ? _deleteStatus : _saveStatus,
+                isLoading: widget.isSavedItem ? _isDeleting : _isSaving,
               ),
               
               // Share button
@@ -325,13 +328,85 @@ class _PreviewScreenState extends State<PreviewScreen> {
     }
   }
 
+  Future<void> _deleteStatus() async {
+    final premiumProvider = Provider.of<PremiumProvider>(context, listen: false);
+    
+    // Check if user can delete HD (premium feature)
+    if (!premiumProvider.canSaveHD()) {
+      _showPremiumDialog();
+      return;
+    }
+
+    // Show confirmation dialog
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Status'),
+        content: const Text('Are you sure you want to delete this saved status? This action cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    setState(() {
+      _isDeleting = true;
+    });
+
+    try {
+      final statusProvider = Provider.of<StatusProvider>(context, listen: false);
+      final success = await statusProvider.deleteSavedStatus(widget.status);
+      
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Status deleted successfully!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        // Go back to saved screen
+        Navigator.of(context).pop();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to delete status'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      setState(() {
+        _isDeleting = false;
+      });
+    }
+  }
+
   void _showPremiumDialog() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Unlock Premium Features'),
-        content: const Text(
-          'Watch a short ad to unlock HD quality saves and shares for 3 hours. This helps us keep the app free!',
+        content: Text(
+          widget.isSavedItem 
+            ? 'Watch a short ad to unlock HD quality deletes and shares for 3 hours. This helps us keep the app free!'
+            : 'Watch a short ad to unlock HD quality saves and shares for 3 hours. This helps us keep the app free!',
         ),
         actions: [
           TextButton(

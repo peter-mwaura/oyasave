@@ -218,7 +218,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
         return StatusGrid(
           statuses: statusProvider.savedStatuses,
-          onStatusTap: (status) => _navigateToPreview(status),
+          onStatusTap: (status) => _navigateToPreview(status, isSavedItem: true),
           adProvider: Provider.of<AdProvider>(context, listen: false),
           showSavedOptions: true,
         );
@@ -362,10 +362,10 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     );
   }
 
-  void _navigateToPreview(dynamic status) {
+  void _navigateToPreview(dynamic status, {bool isSavedItem = false}) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => PreviewScreen(status: status),
+        builder: (context) => PreviewScreen(status: status, isSavedItem: isSavedItem),
       ),
     );
   }
