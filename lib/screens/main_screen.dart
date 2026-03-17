@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../providers/status_provider.dart';
 import '../providers/ad_provider.dart';
 import '../providers/premium_provider.dart';
