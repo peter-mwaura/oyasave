@@ -47,16 +47,16 @@ class StatusGrid extends StatelessWidget {
   }
 
   int _getItemCount() {
-    final adCount = (statuses.length / 8).floor();
+    final adCount = (statuses.length / 9).floor();
     return statuses.length + adCount;
   }
 
   bool _isAdIndex(int index) {
-    return index > 0 && index % 9 == 8; // Every 9th item (index 8, 17, 26...)
+    return index > 0 && index % 10 == 9; // Every 10th item (index 9, 19, 29...)
   }
 
   int _getStatusIndex(int gridIndex) {
-    return gridIndex - (gridIndex / 9).floor();
+    return gridIndex - (gridIndex / 10).floor();
   }
 }
 

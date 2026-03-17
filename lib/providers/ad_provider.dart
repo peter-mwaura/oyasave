@@ -7,6 +7,12 @@ class AdProvider with ChangeNotifier {
   RewardedAd? _rewardedAd;
   bool _isAdLoaded = false;
   int _saveCount = 0;
+  
+  // Session management variables
+  int _sessionSaves = 0;
+  int _sessionInterstitials = 0;
+  static const int _maxInterstitialsPerSession = 3;
+  static const int _interstitialInterval = 5;
 
   BannerAd? get bannerAd => _bannerAd;
   InterstitialAd? get interstitialAd => _interstitialAd;
@@ -75,11 +81,7 @@ class AdProvider with ChangeNotifier {
   }
 
   void incrementSaveCount() {
-    _saveCount++;
-    if (_saveCount >= 3) {
-      _showInterstitialAd();
-      _saveCount = 0;
-    }
+    onSaveAction(); // Use new session management
   }
 
   Future<void> _showInterstitialAd() async {
@@ -125,6 +127,24 @@ class AdProvider with ChangeNotifier {
     );
 
     return adCompleted;
+  }
+
+  // Session management methods
+  void onSaveAction() {
+    _sessionSaves++;
+    _saveCount++;
+    
+    // Show interstitial every 5 saves, max 3 per session
+    if (_sessionSaves % _interstitialInterval == 0 && 
+        _sessionInterstitials < _maxInterstitialsPerSession) {
+      _showInterstitialAd();
+      _sessionInterstitials++;
+    }
+  }
+  
+  void resetSession() {
+    _sessionSaves = 0;
+    _sessionInterstitials = 0;
   }
 
   @override

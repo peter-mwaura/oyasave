@@ -29,8 +29,12 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
   Future<void> _initializeApp() async {
     final statusProvider = Provider.of<StatusProvider>(context, listen: false);
+    final adProvider = Provider.of<AdProvider>(context, listen: false);
     
     print('🔐 App initialization started');
+    
+    // Reset ad session on app start
+    adProvider.resetSession();
     
     // Check if we already have permission BEFORE requesting
     bool hasPermission = await statusProvider.checkPermissionStatus();
@@ -170,6 +174,41 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           const BannerAdWidget(),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _shareOyaSaveApp,
+        backgroundColor: AppTheme.primaryOrange,
+        icon: const Icon(Icons.share, size: 20),
+        label: const Text(
+          'Share App',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
+        ),
+        tooltip: 'Share OyaSave with friends',
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+    );
+  }
+
+  void _shareOyaSaveApp() async {
+    final shareMessage = '''
+🚀 Found this amazing WhatsApp status saver app! OyaSave lets you save all your favorite statuses perfectly. 📱✨
+
+✅ Free forever
+✅ HD quality saves  
+✅ Works with all WhatsApp versions
+✅ No ads interrupting your experience
+
+Download now: https://oyasave-website.netlify.app
+
+#WhatsApp #StatusSaver #Kenya #FreeApp #OyaSave
+''';
+    
+    await Share.share(
+      shareMessage,
+      subject: 'OyaSave - WhatsApp Status Saver',
     );
   }
 

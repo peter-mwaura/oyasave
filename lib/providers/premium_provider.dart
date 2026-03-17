@@ -5,7 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 class PremiumProvider with ChangeNotifier {
   bool _isPremium = false;
   DateTime? _premiumExpiry;
+  DateTime? _lastPremiumExpiry;
   Timer? _timer;
+  
+  static const Duration _cooldownPeriod = Duration(minutes: 5);
 
   bool get isPremium => _isPremium;
   DateTime? get premiumExpiry => _premiumExpiry;
@@ -51,6 +54,11 @@ class PremiumProvider with ChangeNotifier {
     final wasPremium = _isPremium;
     _isPremium = _premiumExpiry != null && DateTime.now().isBefore(_premiumExpiry!);
     
+    // Call onPremiumExpiry when premium expires
+    if (wasPremium && !_isPremium) {
+      onPremiumExpiry();
+    }
+    
     if (wasPremium != _isPremium) {
       notifyListeners();
     }
@@ -67,6 +75,18 @@ class PremiumProvider with ChangeNotifier {
     _isPremium = true;
     await _savePremiumStatus();
     notifyListeners();
+  }
+
+  // Cooldown management methods
+  bool canWatchRewardedAd() {
+    if (_lastPremiumExpiry == null) return true;
+    
+    final timeSinceExpiry = DateTime.now().difference(_lastPremiumExpiry!);
+    return timeSinceExpiry >= _cooldownPeriod;
+  }
+
+  void onPremiumExpiry() {
+    _lastPremiumExpiry = DateTime.now();
   }
 
   String get premiumStatusText {

@@ -429,11 +429,22 @@ class _PreviewScreenState extends State<PreviewScreen> {
     final adProvider = Provider.of<AdProvider>(context, listen: false);
     final premiumProvider = Provider.of<PremiumProvider>(context, listen: false);
     
-    adProvider.showRewardedAd(() {
-      premiumProvider.activatePremium(hours: 12);
+    // Check cooldown before showing ad
+    if (!premiumProvider.canWatchRewardedAd()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Premium activated! You can now save in HD quality.'),
+          content: Text('Please wait 5 minutes before watching another ad for premium.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+    
+    adProvider.showRewardedAd(() {
+      premiumProvider.activatePremium(hours: 3);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Premium activated for 3 hours! You can now save in HD quality.'),
           backgroundColor: Colors.green,
         ),
       );
